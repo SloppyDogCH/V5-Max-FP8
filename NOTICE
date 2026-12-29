@@ -1,0 +1,30 @@
+V5 Max 0.1.0-alpha.1 | public alpha | 2026-12-29
+Built with Fish Audio
+
+Independent inference acceleration project. No affiliation with, sponsorship
+by or endorsement from Fish Audio, Comfy Org or PedroMarinhoDev.
+
+The original V5 Max accelerator and integration code is licensed under the
+GNU General Public License, version 3 only (GPL-3.0-only). See LICENSE.
+Third-party materials retain their original licenses and notices.
+No grant over third-party weights, voices or other reserved materials is implied.
+
+ComfyUI, Comfy Org and contributors, GPL v3
+https://github.com/Comfy-Org/ComfyUI/tree/cab5f4e13b83c58482cd514afb22ca925e117638
+
+ComfyUI-Drama3, Copyright (C) 2026 PedroMarinhoDev
+https://github.com/PedroMarinhoDev/ComfyUI-Drama3/tree/cb44d7cbbe80f51611153579df58da69ee9dc01f
+GPL v3 subject to the exceptions in licenses/ComfyUI-Drama3-NOTICE.txt.
+Local adaptations on 2026-12-29 use meta construction and assign mapped
+state in the loader, read checkpoint shards using the ComfyUI mapper and
+stream converted tensors. The accelerator extends the expert store with
+NVMe/RAM/GPU caching, staged transfers, CUDA routing and fixed exactbatch.
+The installer applies the adaptations to its own private dependency copy.
+
+These Fish Audio Materials are licensed under the Fish Audio Community License, Version 1.0. Copyright © 39 AI, INC. All Rights Reserved.
+See licenses/FISH-AUDIO.txt. The original model and codec are obtained
+separately by the operator. Projections are fused, the LM output rows are
+selected, the codec weight norm is folded and expert blocks are reordered
+locally. Original FP8 expert values and FP32 block scales are preserved.
+No voice recordings, generated clips, model weights or caches are distributed
+in this source distribution. See docs/Provenance.md for scope and exclusions.
