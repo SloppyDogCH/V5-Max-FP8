@@ -1,8 +1,28 @@
 # V5 Max 保真版
 
-**Built with Fish Audio** · 0.1.0-alpha.1 · 公开测试版 · [GPL-3.0-only](LICENSE)
+**Built with Fish Audio** · 0.1.0-alpha.1 · [GPL-3.0-only](LICENSE) · [English](README.md) · [繁體中文](README.zh-TW.md)
 
-本项目为 Fish Audio Drama 3 提供单卡离线推理加速。保留原始 FP8 专家、FP32 缩放系数和 BF16 主干，通过显存、内存和 NVMe 读取调度权重。当前仅开放 exactbatch 模式。
+在 Windows 上用一张 10 GB 的 RTX 3080 离线运行 Fish Audio Drama 3 的 35B 模型。CLI 和 ComfyUI 节点共用 `exactbatch` 引擎，保留原始 FP8 专家、FP32 缩放系数和 BF16 主干。
+
+[![RTX 3080 三句实测。本地 FP8 逐句生成耗时 401.59 秒，公开 Alpha 批量生成耗时 50.09 秒，这组记录相差 8.02 倍。](docs/figures/speed-zh-CN.svg)](docs/Benchmark.md)
+
+**同样 15.60 秒的语音，这次少等了约 5 分 51 秒。** 本地基准逐句生成共用 401.59 秒，公开 Alpha 批量生成用时 50.09 秒，生成时间减少 87.53%。两次使用同一台电脑、模型权重、合成参考音、台词和种子。可用内存和缓存容量不同，计时均不含启动和参考音编码。
+
+[下载源码](https://github.com/SloppyDogCH/V5-Max-FP8/archive/refs/heads/main.zip) · [安装步骤](#安装) · [历代测试和限制](docs/Benchmark.md) · [实测数据](docs/benchmark-data.json)
+
+## 加速后，声音变了吗？
+
+两句普通话和一句日语共 **688,128 个浮点音频样本、3,360 个语音码本值**，全部与本地基准一致。橙线显示逐样本相减的结果，三句的最大绝对误差都是零。
+
+![三句语音的原始波形与 Alpha 波形对比。每句的差值都是水平零线。](docs/figures/pcm-zh-CN.svg)
+
+## 10 GB 显存怎样运行 38.58 GB 的模型？
+
+模型每层选用八个专家。V5 Max 提前从 NVMe 读取可能用到的权重，缓存在系统内存中，再把实际选中的权重分段送往显卡。这次显存缓存同时可容纳 **823 个专家**，模型仍可选用全部 10,240 个专家，无需再次量化。
+
+![NVMe 上有 10,240 个专家，这次内存缓存有 1,160 个位置，显存缓存有 823 个位置。](docs/figures/memory-zh-CN.svg)
+
+8.04% 是显存缓存容量占专家总数的比例。主干、Codec 和计算缓冲区也会使用显存。[查看推理架构](docs/Architecture.md)
 
 ## 安装
 

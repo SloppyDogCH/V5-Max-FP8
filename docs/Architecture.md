@@ -4,6 +4,10 @@
 
 The launcher validates the plan and the stored model receipts, then creates one isolated process. The process imports the pinned ComfyUI runtime directly. No HTTP service is required for the CLI. The optional ComfyUI frontend runs in CPU mode and calls the same CUDA worker through a short-lived local plan. It never calls another ComfyUI server.
 
+![Expert staging for the three-line Alpha run. The disk holds 10,240 experts, system RAM caches 1,160 and the GPU caches 823.](figures/memory.svg)
+
+The 1,160 host slots correspond to 29 per layer in the [measured Alpha batch](Benchmark.md). Host capacity changes with available memory.
+
 1. Verify the SHA-256 and length of the pinned original inputs. Convert the official FP8 experts with their FP32 scales, keep the BF16 backbone, fuse projections, select the output rows and fold codec weight norm.
 2. Pack 40 layers × 256 experts, each with a 2 MiB gate/up projection and a 1 MiB down projection. Append FP32 scales. Read back both projections and scales for all 10,240 experts. Reuse the cache only when receipts match.
 3. Use unpinned expert storage, a bounded host cache and a 2,472 MiB GPU cache target. The host budget decreases as available RAM or commit falls. Stored weights retain their source precision.

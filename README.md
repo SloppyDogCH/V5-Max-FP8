@@ -1,20 +1,37 @@
 # V5 Max · FP8 inference for Fish Audio Drama 3
 
-**Built with Fish Audio** · 0.1.0-alpha.1 · Public alpha · [GPL-3.0-only](LICENSE)  
-[繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md) · [Architecture](docs/Architecture.md) · [Measurements](docs/Benchmark.md)
+**Built with Fish Audio** · 0.1.0-alpha.1 · [GPL-3.0-only](LICENSE) · [繁體中文](README.zh-TW.md) · [简体中文](README.zh-CN.md)
 
-Run the original FP8 expert weights, FP32 block scales and BF16 backbone with a GPU cache, a bounded RAM cache and NVMe reads. This independent project targets offline Windows inference. Only the single-GPU exactbatch path is exposed.
+Run Drama 3’s 35B model offline on Windows with the original FP8 experts and BF16 backbone. The CLI and ComfyUI node use the same single-GPU `exactbatch` engine.
+
+[![Three-line RTX 3080 test. Local FP8 took 401.59 s line by line, Alpha took 50.09 s in one batch. The observed speedup was 8.02×.](docs/figures/speed.svg)](docs/Benchmark.md)
+
+**The Alpha batch saved about 5 minutes 51 seconds on 15.60 seconds of speech.** On one RTX 3080, the local line-by-line workflow took 401.59 s and the public Alpha batch took 50.09 s. The runs used the same weights, synthetic reference, three lines and seeds. Available RAM and cache sizes differed. Both times exclude startup and reference encoding.
+
+[Download source](https://github.com/SloppyDogCH/V5-Max-FP8/archive/refs/heads/main.zip) · [Install](#install-from-source) · [Benchmark and limits](docs/Benchmark.md) · [Measured values](docs/benchmark-data.json)
+
+## Did the audio change?
+
+All **688,128 float32 samples** and **3,360 codec IDs** matched across the two Mandarin lines and one Japanese line. The orange trace is the sample-by-sample difference. Its maximum absolute value was zero.
+
+![Three aligned pairs of measured waveforms. The difference stays at zero throughout all three lines.](docs/figures/pcm.svg)
+
+## How a 38.58 GB model runs on a 10 GB GPU
+
+The model selects eight experts per layer. V5 Max prefetches likely choices from NVMe into a bounded RAM cache and stages the selected weights on the GPU. In this run the GPU cache held **823 of 10,240 experts** at a time. All experts remained available, with no additional quantization.
+
+![The SSD contains all 10,240 experts. This batch used 1,160 host cache slots and 823 GPU cache slots.](docs/figures/memory.svg)
+
+The 8.04% figure describes expert cache capacity. The backbone, codec and other buffers also use VRAM. [See how inference works](docs/Architecture.md).
 
 ## Quick start
 
-[Download the source ZIP](https://github.com/SmraCheung/V5-Max-FP8/archive/refs/heads/main.zip), extract it and open PowerShell in the folder containing Install.cmd. Read the requirements and model terms below before downloading the weights.
+[Download the source ZIP](https://github.com/SloppyDogCH/V5-Max-FP8/archive/refs/heads/main.zip), extract it and open PowerShell in the folder containing Install.cmd. Read the requirements and model terms below before downloading the weights.
 
 | Interface | Start | Output |
 | --- | --- | --- |
 | Command line | Run.cmd with a JSON plan | 44.1 kHz mono float WAV, one file per line |
 | Local ComfyUI | Start-ComfyUI.cmd and [the example graph](examples/ComfyUI.json) | Audio preview plus the same raw WAV |
-
-On the tested RTX 3080, a three-line batch generated 15.60 seconds of speech in 50.09 seconds after initialization. The raw samples, codec IDs and routing sequences matched the previous V5 fidelity build in all three cases. [See the measurements and limits](docs/Benchmark.md).
 
 ## Tested setup
 

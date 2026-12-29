@@ -1,10 +1,28 @@
 # V5 Max 保真版
 
-**Built with Fish Audio** · 0.1.0-alpha.1 · 公開測試版 · [GPL-3.0-only](LICENSE)
+**Built with Fish Audio** · 0.1.0-alpha.1 · [GPL-3.0-only](LICENSE) · [English](README.md) · [简体中文](README.zh-CN.md)
 
-這個獨立社群專案用於 Fish Audio Drama 3 的單卡離線推理。保留原始 FP8 專家、FP32 區塊縮放係數與 BF16 主幹，固定使用 exactbatch。程式透過顯存、記憶體和 NVMe 調度模型，無須再次量化。
+在 Windows 上用一張 10 GB 的 RTX 3080 離線運行 Fish Audio Drama 3 的 35B 模型。CLI 和 ComfyUI 節點共用 `exactbatch` 引擎，保留原始 FP8 專家、FP32 區塊縮放係數與 BF16 主幹。
 
-首次使用請先[下載原始碼](https://github.com/SmraCheung/V5-Max-FP8/archive/refs/heads/main.zip)並解壓，按照下方的安裝說明準備模型。
+[![RTX 3080 三句實測。本機 FP8 逐句生成需 401.59 秒，公開 Alpha 批次生成需 50.09 秒，這組紀錄相差 8.02 倍。](docs/figures/speed-zh-TW.svg)](docs/Benchmark.md)
+
+**同樣 15.60 秒的語音，這次少等了約 5 分 51 秒。** 本機基準逐句生成合計 401.59 秒，公開 Alpha 一批完成只需 50.09 秒，生成時間減少 87.53%。兩次使用同一台電腦、模型權重、合成參考音、台詞及種子。可用記憶體和快取容量不同，計時均不含啟動與參考音編碼。
+
+[下載原始碼](https://github.com/SloppyDogCH/V5-Max-FP8/archive/refs/heads/main.zip) · [安裝步驟](#從原始碼安裝) · [歷代測試與限制](docs/Benchmark.md) · [實測數據](docs/benchmark-data.json)
+
+## 加速後，聲音有變嗎？
+
+兩句普通話和一句日語共 **688,128 個浮點音訊樣本、3,360 個語音碼本值**，全部與本機基準一致。橙線顯示逐樣本相減的結果，三句的最大絕對誤差都是零。
+
+![三句語音的原始波形與 Alpha 波形對照。每句的差值都是水平零線。](docs/figures/pcm-zh-TW.svg)
+
+## 10 GB 顯存怎樣運行 38.58 GB 的模型？
+
+模型每層選用八個專家。V5 Max 預先從 NVMe 讀取可能用到的權重，暫存於系統記憶體，再把實際選中的權重分段送往顯示卡。這次顯存快取同時可存放 **823 個專家**，模型仍可選用全部 10,240 個專家，無須再次量化。
+
+![NVMe 上有 10,240 個專家，本次記憶體快取有 1,160 個位置，顯存快取有 823 個位置。](docs/figures/memory-zh-TW.svg)
+
+8.04% 是顯存快取容量佔專家總數的比例。主幹、Codec 和運算緩衝區也會使用顯存。[查看推理架構](docs/Architecture.md)
 
 ## 安裝後試聽
 
@@ -21,7 +39,7 @@
 
 介面以 CPU 模式執行，推理由獨立 CUDA 程序完成。使用完畢可在啟動視窗按 Ctrl+C。此版本僅使用自己的環境，不會更改其他 ComfyUI 安裝。多個工作仍會競爭同一張顯示卡，請錯開使用。
 
-## 從原始碼重新安裝
+## 從原始碼安裝
 
 先讀 [NOTICE](NOTICE)、[模型授權](licenses/FISH-AUDIO.txt) 和 [來源清單](docs/Provenance.md)。本機驗收對象為 Windows x64、RTX 3080 10 GB、32 GB RAM、i7-12700F 與 NVMe。需要支援 AVX2 的處理器、NVIDIA 驅動、CUDA Toolkit、Visual Studio 2022 的 x64 C++ 工具和 Windows SDK，以及 uv。實測 CUDA Toolkit 13.2。建議在本機 NTFS 的短路徑中安裝。
 
